@@ -1,6 +1,6 @@
-# Second Visuals — сайт
+# Corvex Visuals — сайт
 
-Сайт для **Second Visuals**: клієнт для Minecraft Java Edition (лаунчер + візуальний Fabric-мод).
+Сайт для **Corvex Visuals**: клієнт для Minecraft Java Edition (лаунчер + візуальний Fabric-мод).
 Сайт опублікований на GitHub Pages. Мови: українська, російська, англійська.
 
 Чистий HTML, CSS і JS, без фреймворків і без збірки, тож сайт можна викласти на GitHub Pages як є.
@@ -122,7 +122,7 @@ OAuth-клієнта в Google Cloud.
 
 ## Безкоштовно
 
-Second Visuals безкоштовний, усі функції відкриті для всіх: сторінки тарифів і оплати немає. Поля преміуму в базі (`premium_forever`, `premium_until`) лишились, але ні на що не впливають.
+Corvex Visuals безкоштовний, усі функції відкриті для всіх: сторінки тарифів і оплати немає. Поля преміуму в базі (`premium_forever`, `premium_until`) лишились, але ні на що не впливають.
 
 ## Акаунт Minecraft
 

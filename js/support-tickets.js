@@ -95,7 +95,7 @@ async function loadMessages(ticketId, box) {
   const msgs = await SV.listMessages(ticketId);
   msgs.forEach((m) => {
     const item = el("div", "ticket-msg ticket-msg--" + m.from);
-    item.append(el("span", "ticket-msg__who", m.from === "admin" ? "Підтримка Second Visuals" : "Ти"), el("span", "ticket-msg__time", fmt(m.at)), el("p", "ticket-msg__text", m.text));
+    item.append(el("span", "ticket-msg__who", m.from === "admin" ? "Підтримка Corvex Visuals" : "Ти"), el("span", "ticket-msg__time", fmt(m.at)), el("p", "ticket-msg__text", m.text));
     box.append(item);
   });
 }

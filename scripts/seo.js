@@ -21,7 +21,7 @@ for (const name of PAGES) {
     "  <!-- seo:start (скрипт scripts/seo.js; адресу змінюй там) -->",
     `  <link rel="canonical" href="${url}">`,
     '  <meta property="og:type" content="website">',
-    '  <meta property="og:site_name" content="Second Visuals">',
+    '  <meta property="og:site_name" content="Corvex Visuals">',
     `  <meta property="og:title" content="${title}">`,
     `  <meta property="og:description" content="${desc}">`,
     `  <meta property="og:url" content="${url}">`,
@@ -38,8 +38,8 @@ for (const name of PAGES) {
     const ld = {
       "@context": "https://schema.org",
       "@graph": [
-        { "@type": "WebSite", name: "Second Visuals", url: BASE, inLanguage: ["uk", "ru", "en"] },
-        { "@type": "SoftwareApplication", name: "Second Visuals", applicationCategory: "GameApplication", operatingSystem: "Windows",
+        { "@type": "WebSite", name: "Corvex Visuals", url: BASE, inLanguage: ["uk", "ru", "en"] },
+        { "@type": "SoftwareApplication", name: "Corvex Visuals", applicationCategory: "GameApplication", operatingSystem: "Windows",
           description: desc, url: BASE, image: IMAGE, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
       ],
     };
