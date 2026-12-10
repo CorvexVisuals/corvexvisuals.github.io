@@ -3,7 +3,7 @@
 //       node scripts/seo.js https://example.com/     (another address, e.g. a custom domain)
 // Safe to run again: the block between the "seo:start" / "seo:end" markers is replaced.
 const fs = require("fs");
-const BASE = (process.argv[2] || "https://secondvisuals.github.io/").replace(/\/?$/, "/");
+const BASE = (process.argv[2] || "https://corvexvisuals.github.io/").replace(/\/?$/, "/");
 const PAGES = ["index", "features", "support"];       // public pages; settings, admin and link stay noindex
 const IMAGE = BASE + "assets/og-image.png";
 
