@@ -1,4 +1,4 @@
-// Checks that every Ukrainian text on the pages has a translation in js/i18n-data.js (ru, en, pl).
+// Checks that every Ukrainian text on the pages has a translation in js/i18n-data.js (ru, en).
 // Exit code 1 if something is missing, so it can run in CI.  Usage: node scripts/check-i18n.js
 const fs = require("fs");
 const vm = require("vm");
@@ -8,7 +8,7 @@ vm.runInContext(fs.readFileSync("js/i18n-data.js", "utf8"), ctx);
 const D = ctx.window.SV_I18N;
 const cyr = /[А-Яа-яІіЇїЄєҐґ]/;
 const norm = (s) => s.replace(/\s+/g, " ").trim();
-const langs = ["ru", "en", "pl"];
+const langs = ["ru", "en"];
 
 function decode(s) {
   return s.replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&laquo;/g, "«").replace(/&raquo;/g, "»")

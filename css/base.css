@@ -11,13 +11,13 @@
    або з прозорістю. Нових яскравих кольорів немає. */
 :root {
   /* Головні кольори */
-  --color-bg: #15111F;            /* фон сторінки (темно-сливовий) */
-  --color-accent: #5EE6C8;        /* акцент (м'ятний) — кнопки, посилання */
-  --color-text: #F3E9E1;          /* основний текст (теплий білий) */
+  --color-bg: #0A0A0A;            /* фон сторінки (темно-сливовий) */
+  --color-accent: #F2F2F2;        /* акцент (м'ятний) — кнопки, посилання */
+  --color-text: #F2F2F2;          /* основний текст (теплий білий) */
 
   /* Похідні відтінки сливового — для карток і блоків */
-  --color-surface: #1D1729;       /* картка трохи світліша за фон */
-  --color-surface-2: #261E36;     /* ще світліше — для наведення, полів форми */
+  --color-surface: rgba(255, 255, 255, 0.06);       /* картка трохи світліша за фон */
+  --color-surface-2: rgba(255, 255, 255, 0.11);     /* ще світліше — для наведення, полів форми */
   --color-border: rgba(var(--text-rgb), 0.10);  /* тонкі рамки */
 
   /* Похідні відтінки тексту та акценту */
@@ -25,7 +25,7 @@
   --color-text-faint: rgba(var(--text-rgb), 0.45); /* зовсім дрібні підписи */
   --color-accent-soft: rgba(var(--accent-rgb), 0.12); /* м'ятна підкладка */
   --color-accent-glow: rgba(var(--accent-rgb), 0.28); /* м'ятне світіння */
-  --color-on-accent: #15111F;     /* текст НА м'ятній кнопці (темний) */
+  --color-on-accent: #0A0A0A;     /* текст НА м'ятній кнопці (темний) */
 
   /* Шрифти
      Nunito — жирний і округлий, для заголовків.
@@ -52,9 +52,9 @@
   /* Ті самі кольори як числа R, G, B — щоб робити напівпрозорі відтінки:
      rgba(var(--accent-rgb), 0.3). Акцент (колір і текст на ньому) підставляє
      js/theme.js — людина може обрати свій у налаштуваннях. */
-  --accent-rgb: 94, 230, 200;
-  --text-rgb: 243, 233, 225;
-  --bg-rgb: 21, 17, 31;
+  --accent-rgb: 242, 242, 242;
+  --text-rgb: 242, 242, 242;
+  --bg-rgb: 10, 10, 10;
   color-scheme: dark;
 }
 
@@ -94,16 +94,21 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
+/* Чорний мармур на весь екран: майже весь чорний, трохи сірого. Нерухомий, під усім вмістом */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.85)),
+    url("../assets/images/marble.jpg") center / cover no-repeat;
+  pointer-events: none;
+}
+
 body {
   min-height: 100vh;
   background-color: var(--color-bg);
-  /* М'яке м'ятне світіння зверху сторінки — декоративно */
-  background-image: radial-gradient(
-    ellipse 80% 50% at 50% -10%,
-    rgba(var(--accent-rgb), 0.10),
-    transparent 70%
-  );
-  background-repeat: no-repeat;
   color: var(--color-text);
   font-family: var(--font-body);
   font-size: 1rem;

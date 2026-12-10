@@ -38,7 +38,7 @@ for (const name of PAGES) {
     const ld = {
       "@context": "https://schema.org",
       "@graph": [
-        { "@type": "WebSite", name: "Second Visuals", url: BASE, inLanguage: ["uk", "ru", "en", "pl"] },
+        { "@type": "WebSite", name: "Second Visuals", url: BASE, inLanguage: ["uk", "ru", "en"] },
         { "@type": "SoftwareApplication", name: "Second Visuals", applicationCategory: "GameApplication", operatingSystem: "Windows",
           description: desc, url: BASE, image: IMAGE, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
       ],

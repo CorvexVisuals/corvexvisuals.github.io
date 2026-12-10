@@ -13,7 +13,7 @@
   <title>Адмін-панель — Second Visuals</title>
   <!-- Сторінка службова: не показувати в пошукових системах -->
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#15111F">
+  <meta name="theme-color" content="#0A0A0A">
   <link rel="icon" href="assets/logo/logo-4.svg" type="image/svg+xml">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -67,7 +67,6 @@
     <section class="admin-section" data-section="overview">
       <div class="admin-stats">
         <div class="admin-stat"><span class="admin-stat__num" data-stat="users">—</span><span class="admin-stat__label">Користувачів</span></div>
-        <div class="admin-stat"><span class="admin-stat__num" data-stat="premium">—</span><span class="admin-stat__label">З преміумом</span></div>
         <div class="admin-stat"><span class="admin-stat__num" data-stat="new7">—</span><span class="admin-stat__label">Нових за 7 днів</span></div>
         <div class="admin-stat"><span class="admin-stat__num" data-stat="tickets">—</span><span class="admin-stat__label">Нових звернень</span></div>
       </div>
@@ -89,8 +88,6 @@
         <input class="form__input admin-search" type="search" placeholder="Пошук за email або ім'ям" aria-label="Пошук користувачів" data-user-search>
         <select class="form__input admin-filter" aria-label="Фільтр" data-user-filter>
           <option value="all">Усі</option>
-          <option value="premium">З преміумом</option>
-          <option value="free">Без преміуму</option>
           <option value="banned">Заблоковані</option>
         </select>
         <button class="btn btn--ghost btn--sm" type="button" data-export>Експорт CSV</button>
@@ -98,7 +95,7 @@
       <p class="admin-note">Тут з’являються всі, хто хоч раз входив на сайт.</p>
       <div class="admin-table-wrap">
         <table class="admin-table">
-          <thead><tr><th>Користувач</th><th>Вхід через</th><th>Зареєстрований</th><th>Останній вхід</th><th>Преміум</th><th><span class="visually-hidden">Дії</span></th></tr></thead>
+          <thead><tr><th>Користувач</th><th>Вхід через</th><th>Зареєстрований</th><th>Останній вхід</th><th><span class="visually-hidden">Дії</span></th></tr></thead>
           <tbody data-users></tbody>
         </table>
       </div>
@@ -109,7 +106,7 @@
     <section class="admin-section" data-section="admins" hidden>
       <div class="panel">
         <h2>Адміністратори</h2>
-        <p>Адміни бачать користувачів і підтримку, видають преміум і блокують. Додавати й видаляти адмінів може тільки власник.</p>
+        <p>Адміни бачать користувачів і підтримку, блокують користувачів. Додавати й видаляти адмінів може тільки власник.</p>
         <form class="admin-inline-form" data-admin-add hidden>
           <input class="form__input" type="email" placeholder="email користувача" aria-label="Email нового адміна" required>
           <button class="btn btn--primary btn--sm" type="submit">Додати адміна</button>
@@ -146,32 +143,6 @@
       </div>
     </section>
   </div>
-
-  <!-- Вікно «Преміум» -->
-  <dialog class="auth-dialog admin-dialog" data-premium-dialog>
-    <form method="dialog" data-premium-form>
-      <h2 class="auth-dialog__title">Преміум</h2>
-      <p class="auth-dialog__text" data-premium-who></p>
-      <fieldset class="admin-radios">
-        <legend class="visually-hidden">Тип преміуму</legend>
-        <label><input type="radio" name="kind" value="forever"> Назавжди</label>
-        <label><input type="radio" name="kind" value="until" checked> До дати</label>
-        <label><input type="radio" name="kind" value="none"> Без преміуму</label>
-      </fieldset>
-      <div class="admin-until" data-until-row>
-        <input class="form__input" type="date" name="until" aria-label="Дата закінчення">
-        <div class="admin-chips">
-          <button type="button" class="admin-chip" data-add-days="30">+30 днів</button>
-          <button type="button" class="admin-chip" data-add-days="90">+3 міс.</button>
-          <button type="button" class="admin-chip" data-add-days="365">+1 рік</button>
-        </div>
-      </div>
-      <div class="admin-dialog__actions">
-        <button class="btn btn--ghost" type="button" value="cancel" data-dialog-cancel>Скасувати</button>
-        <button class="btn btn--primary" type="submit" value="save">Зберегти</button>
-      </div>
-    </form>
-  </dialog>
 
   <!-- Вікно підтвердження -->
   <dialog class="auth-dialog admin-dialog" data-confirm-dialog>

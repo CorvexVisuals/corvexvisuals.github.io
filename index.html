@@ -12,7 +12,7 @@
   <script defer src="js/motion.js"></script>
   <title>Second Visuals — візуальний клієнт для Minecraft Java Edition</title>
   <meta name="description" content="Second Visuals — лаунчер і візуальний Fabric-мод для Minecraft Java Edition: шейдери, частинки, плавні анімації та новий інтерфейс.">
-  <meta name="theme-color" content="#15111F">
+  <meta name="theme-color" content="#0A0A0A">
   <link rel="icon" href="assets/logo/logo-4.svg" type="image/svg+xml">
 
   <!-- Шрифти з Google Fonts: Nunito (заголовки) і Manrope (текст) -->
@@ -40,7 +40,7 @@
   <meta name="twitter:title" content="Second Visuals — візуальний клієнт для Minecraft Java Edition">
   <meta name="twitter:description" content="Second Visuals — лаунчер і візуальний Fabric-мод для Minecraft Java Edition: шейдери, частинки, плавні анімації та новий інтерфейс.">
   <meta name="twitter:image" content="https://secondvisuals.github.io/assets/og-image.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Second Visuals","url":"https://secondvisuals.github.io/","inLanguage":["uk","ru","en","pl"]},{"@type":"SoftwareApplication","name":"Second Visuals","applicationCategory":"GameApplication","operatingSystem":"Windows","description":"Second Visuals — лаунчер і візуальний Fabric-мод для Minecraft Java Edition: шейдери, частинки, плавні анімації та новий інтерфейс.","url":"https://secondvisuals.github.io/","image":"https://secondvisuals.github.io/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"Second Visuals","url":"https://secondvisuals.github.io/","inLanguage":["uk","ru","en"]},{"@type":"SoftwareApplication","name":"Second Visuals","applicationCategory":"GameApplication","operatingSystem":"Windows","description":"Second Visuals — лаунчер і візуальний Fabric-мод для Minecraft Java Edition: шейдери, частинки, плавні анімації та новий інтерфейс.","url":"https://secondvisuals.github.io/","image":"https://secondvisuals.github.io/assets/og-image.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
   <!-- seo:end -->
 </head>
 <body>
@@ -81,28 +81,52 @@
 
   <main id="main">
     <!-- ===================== ГОЛОВНИЙ БЛОК ===================== -->
-    <section class="hero">
-      <div class="container hero__inner">
-        <div class="hero__content">
-          <span class="eyebrow">Minecraft Java Edition · Fabric</span>
-          <h1 class="hero__title">Second <span class="accent">Visuals</span></h1>
-          <p class="hero__text">
-            Лаунчер і візуальний мод в одному. Красиве освітлення, плавні анімації
-            та чистий інтерфейс — запускай і грай, без ручного налаштування модів.
-          </p>
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="https://github.com/SecondVisuals/secondvisuals.github.io/releases/latest/download/SecondVisuals-Setup.exe" id="download">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
-              Завантажити
-            </a>
-            <a class="btn btn--ghost" href="features.html">Що вміє клієнт</a>
-          </div>
-          <p class="hero__meta">Безкоштовно · Windows · Fabric</p>
+    <section class="hero hero--center">
+      <div class="container">
+        <span class="eyebrow">Second Visuals · Fabric</span>
+        <h1 class="hero__title">Грай за <br>своїми правилами</h1>
+        <p class="hero__text">
+          Лаунчер і візуальний мод в одному. Сервери в один клік, вбудована оптимізація,
+          скляний інтерфейс і візуали, які вмикаються однією кнопкою.
+        </p>
+        <p class="hero__versions">Minecraft Java Edition 1.20.1 – 1.21.11 · Windows 10/11</p>
+        <div class="hero__actions hero__actions--center">
+          <a class="btn btn--primary" href="https://github.com/SecondVisuals/secondvisuals.github.io/releases/latest/download/SecondVisuals-Setup.exe" id="download">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg>
+            Завантажити клієнт
+          </a>
+          <a class="btn btn--ghost" href="features.html">Що вміє клієнт</a>
         </div>
 
-        <div class="hero__media">
-          <!-- ЗАГЛУШКА: заміни на справжній скріншот лаунчера -->
-          <img src="assets/images/hero-preview.svg" alt="Вигляд лаунчера Second Visuals" width="640" height="460">
+        <!-- Вітрина інтерфейсу: вікно клієнта зі скла і плаваючі віджети навколо -->
+        <div class="showcase" aria-hidden="true">
+          <div class="sc-widget sc-keys">
+            <b>Keybinds</b>
+            <span>Brightness <i>K</i></span><span>HUD <i>V</i></span><span>Zoom <i>C</i></span>
+          </div>
+          <div class="sc-widget sc-fps"><span class="sc-dot"></span> Phycso <em>3 ms</em> <em>1732 FPS</em></div>
+          <div class="sc-widget sc-pots">
+            <b>Potions</b>
+            <span>Speed II <i>1:24</i></span><span>Strength <i>0:48</i></span><span>Jump Boost <i>1:04</i></span>
+          </div>
+
+          <div class="sc-window">
+            <div class="sc-top">
+              <span class="sc-logo">SV</span>
+              <span class="sc-tab is-on">Visuals</span><span class="sc-tab">HUD</span><span class="sc-tab">Utilities</span>
+              <span class="sc-av"></span>
+            </div>
+            <div class="sc-grid">
+              <div class="sc-row"><span>Aspect Ratio</span><u></u></div>
+              <div class="sc-row is-on"><span>Custom Sky</span><u></u></div>
+              <div class="sc-row is-on"><span>Crosshair</span><u></u></div>
+              <div class="sc-row is-on"><span>Motion Blur</span><u></u></div>
+              <div class="sc-row"><span>Full Bright</span><u></u></div>
+              <div class="sc-row"><span>Hit Color</span><u></u></div>
+              <div class="sc-row is-on"><span>Fog</span><u></u></div>
+              <div class="sc-row"><span>Jump Circles</span><u></u></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -1,19 +1,19 @@
 <!-- Second Visuals — логотип 4 «Стрічка SV» (за твоїм ескізом).
      Літери S і V — одна суцільна стрічка: V виростає із S і перекриває її,
      тінь між ними дає об'єм. М'ятний градієнт, відблиски і м'яке світіння.
-     Кольори — лише відтінки м'ятного сайту (#5EE6C8) і теплий білий для відблисків. -->
+     Кольори — лише відтінки м'ятного сайту (#F2F2F2) і теплий білий для відблисків. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <defs>
     <!-- Градієнт S: від глибокого м'ятного (знизу) до яскравого (вгорі) -->
     <linearGradient id="sv-s" x1="0" y1="1" x2=".6" y2="0">
-      <stop offset="0" stop-color="#2A9C87"/>
-      <stop offset="1" stop-color="#5EE6C8"/>
+      <stop offset="0" stop-color="#9A9A9A"/>
+      <stop offset="1" stop-color="#F2F2F2"/>
     </linearGradient>
     <!-- Градієнт V: м'ятний, до кінчика світлішає -->
     <linearGradient id="sv-v" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0" stop-color="#38B49C"/>
-      <stop offset=".55" stop-color="#5EE6C8"/>
-      <stop offset="1" stop-color="#B8F4E6"/>
+      <stop offset="0" stop-color="#B8B8B8"/>
+      <stop offset=".55" stop-color="#F2F2F2"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
     </linearGradient>
     <!-- Світіння навколо знака -->
     <filter id="sv-glow" x="-30%" y="-30%" width="160%" height="160%">
@@ -22,11 +22,11 @@
   </defs>
 
   <!-- Фон (потрібен, щоб іконку вкладки було видно на світлих темах) -->
-  <rect width="100" height="100" rx="28" fill="#15111F"/>
+  
 
   <g fill="none" stroke-linecap="round" stroke-linejoin="round">
     <!-- Світіння: ті самі лінії, розмиті -->
-    <g filter="url(#sv-glow)" opacity=".5" stroke="#5EE6C8" stroke-width="11">
+    <g filter="url(#sv-glow)" opacity=".5" stroke="#F2F2F2" stroke-width="11">
       <path d="M52 25 C45 14 19 15 19 30 C19 46 51 42 51 61 C51 79 25 84 12 71"/>
       <path d="M43 32 C50 50 54 63 59 75 C65 58 74 36 89 17"/>
     </g>
@@ -34,14 +34,14 @@
     <!-- S -->
     <path d="M52 25 C45 14 19 15 19 30 C19 46 51 42 51 61 C51 79 25 84 12 71" stroke="url(#sv-s)" stroke-width="11"/>
     <!-- Відблиск на верхній дузі S -->
-    <path d="M44 20 C36 16 25 18 23 27" stroke="#F3E9E1" stroke-opacity=".4" stroke-width="2.5"/>
+    <path d="M44 20 C36 16 25 18 23 27" stroke="#FFFFFF" stroke-opacity=".4" stroke-width="2.5"/>
 
     <!-- Тінь під V: відділяє V від S там, де стрічки перетинаються -->
-    <path d="M43 32 C50 50 54 63 59 75" stroke="#15111F" stroke-opacity=".75" stroke-width="16"/>
+    <path d="M43 32 C50 50 54 63 59 75" stroke="#0A0A0A" stroke-opacity=".75" stroke-width="16"/>
 
     <!-- V -->
     <path d="M43 32 C50 50 54 63 59 75 C65 58 74 36 89 17" stroke="url(#sv-v)" stroke-width="11"/>
     <!-- Відблиск уздовж правої гілки V -->
-    <path d="M68 50 C73 39 79 30 86 22" stroke="#F3E9E1" stroke-opacity=".5" stroke-width="2.5"/>
+    <path d="M68 50 C73 39 79 30 86 22" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="2.5"/>
   </g>
 </svg>

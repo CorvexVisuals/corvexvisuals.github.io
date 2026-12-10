@@ -1,6 +1,6 @@
 /* =========================================================
    admin.js — адмін-панель (admin.html)
-   Розділи: Огляд, Користувачі (преміум, блокування), Адміни,
+   Розділи: Огляд, Користувачі (блокування), Адміни,
    Підтримка (звернення і відповіді), Журнал дій.
 
    Що можна робити, перевіряє не цей файл, а правила RLS у базі
@@ -8,7 +8,7 @@
    ========================================================= */
 
 import * as SV from "./sv-supabase.js";
-const { onAccount, OWNER_EMAIL, premiumState } = SV;
+const { onAccount, OWNER_EMAIL } = SV;
 
 const tr = (s, ...a) => (window.SVI18n ? window.SVI18n.t(s, ...a) : s.replace(/{(d)}/g, (m, i) => a[+i]));
 const LOC = () => (window.SVI18n ? window.SVI18n.locale : "uk-UA");
@@ -91,14 +91,6 @@ const isOwnerEmail = (email) => (email || "").toLowerCase() === OWNER_EMAIL;
 const adminUids = () => new Set(admins.map((a) => a.id));
 const adminTitle = (uid) => (admins.find((a) => a.id === uid) || {}).title || "Адмін";
 
-function premiumLabel(u) {
-  if (isOwnerEmail(u.email)) return "Назавжди (власник)";
-  const p = premiumState(null, u);
-  if (!p.active) return u.premium ? "Закінчився" : "—";
-  return p.forever ? "Назавжди" : tr("до {0}", p.until.toLocaleDateString(LOC()));
-}
-const hasPremium = (u) => isOwnerEmail(u.email) || premiumState(null, u).active;
-
 /* =========================================================
    ВКЛАДКИ
    ========================================================= */
@@ -127,7 +119,6 @@ async function start() {
 function renderOverview() {
   const week = Date.now() - 7 * 864e5;
   $('[data-stat="users"]').textContent = users.length;
-  $('[data-stat="premium"]').textContent = users.filter(hasPremium).length;
   $('[data-stat="new7"]').textContent = users.filter((u) => (u.createdAt?.toMillis?.() || 0) > week).length;
   const fresh = tickets.filter((t) => t.status === "new").length;
   $('[data-stat="tickets"]').textContent = fresh;
@@ -170,8 +161,6 @@ function filteredUsers() {
   const f = $("[data-user-filter]").value;
   return users.filter((u) => {
     if (q && !(u.email || "").includes(q) && !(u.name || "").toLowerCase().includes(q)) return false;
-    if (f === "premium") return hasPremium(u);
-    if (f === "free") return !hasPremium(u);
     if (f === "banned") return !!u.banned;
     return true;
   });
@@ -200,74 +189,18 @@ function renderUsers() {
     if (tags.children.length) name.append(tags);
     who.append(name);
 
-    const prem = el("td", hasPremium(u) ? "admin-premium" : "admin-muted", premiumLabel(u));
-
     const actions = el("td", "admin-actions");
     if (!owner) {
-      const pb = el("button", "btn btn--ghost btn--sm", "Преміум");
-      pb.type = "button";
-      pb.addEventListener("click", () => editPremium(u));
       const bb = el("button", "btn btn--ghost btn--sm" + (u.banned ? "" : " admin-btn-danger"), u.banned ? "Розблокувати" : "Заблокувати");
       bb.type = "button";
       bb.addEventListener("click", () => toggleBan(u));
-      actions.append(pb, bb);
+      actions.append(bb);
     }
 
-    tr.append(who, el("td", null, PROVIDERS[u.provider] || u.provider || "—"), el("td", null, fmtDate(u.createdAt)), el("td", null, fmtTime(u.lastLoginAt)), prem, actions);
+    tr.append(who, el("td", null, PROVIDERS[u.provider] || u.provider || "—"), el("td", null, fmtDate(u.createdAt)), el("td", null, fmtTime(u.lastLoginAt)), actions);
     tbody.append(tr);
   });
 }
-
-/* ---------- Преміум ---------- */
-const dlg = $("[data-premium-dialog]");
-const pform = $("[data-premium-form]");
-let premiumTarget = null;
-
-function toInputDate(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
-
-function syncUntilRow() {
-  $("[data-until-row]").hidden = pform.elements.kind.value !== "until";
-}
-pform.addEventListener("change", syncUntilRow);
-// «+30 днів», «+1 рік» — від кінця чинного преміуму, а якщо його немає — від сьогодні
-$$("[data-add-days]", pform).forEach((b) => b.addEventListener("click", () => {
-  const p = premiumTarget ? premiumState(null, premiumTarget) : {};
-  const base = p.active && p.until ? p.until : new Date();
-  pform.elements.until.value = toInputDate(new Date(base.getTime() + Number(b.dataset.addDays) * 864e5));
-}));
-$("[data-dialog-cancel]", dlg).addEventListener("click", () => dlg.close("cancel"));
-
-function editPremium(u) {
-  premiumTarget = u;
-  $("[data-premium-who]").textContent = u.email;
-  const p = premiumState(null, u);
-  pform.elements.kind.value = p.forever ? "forever" : p.active ? "until" : "until";
-  pform.elements.until.value = toInputDate(p.until || new Date(Date.now() + 30 * 864e5));
-  syncUntilRow();
-  dlg.returnValue = "";
-  dlg.showModal();
-}
-
-dlg.addEventListener("close", async () => {
-  if (dlg.returnValue !== "save" || !premiumTarget) return;
-  const u = premiumTarget;
-  const kind = pform.elements.kind.value;
-  let value, details;
-  if (kind === "none") { value = null; details = tr("забрано"); }
-  else if (kind === "forever") { value = { forever: true }; details = tr("назавжди"); }
-  else {
-    const d = new Date(pform.elements.until.value + "T23:59:59");
-    if (isNaN(d) || d < new Date()) { toast("Обери дату в майбутньому.", true); return; }
-    value = { until: d };
-    details = tr("до {0}", d.toLocaleDateString(LOC()));
-  }
-  try {
-    await SV.setPremium(u.id, value);
-    await log(kind === "none" ? "premium_revoke" : "premium_grant", u.email, details);
-    toast(tr("Преміум для {0}: {1}", u.email, details));
-    await loadUsers(); renderOverview();
-  } catch (e) { fail(e); }
-});
 
 /* ---------- Блокування ---------- */
 async function toggleBan(u) {
@@ -288,8 +221,8 @@ async function toggleBan(u) {
 
 /* ---------- Експорт ---------- */
 function exportCsv() {
-  const rows = [["email", "name", "provider", "created", "last_login", "premium", "banned"]];
-  filteredUsers().forEach((u) => rows.push([u.email, u.name || "", u.provider || "", fmtDate(u.createdAt), fmtTime(u.lastLoginAt), premiumLabel(u), u.banned ? "так" : ""]));
+  const rows = [["email", "name", "provider", "created", "last_login", "banned"]];
+  filteredUsers().forEach((u) => rows.push([u.email, u.name || "", u.provider || "", fmtDate(u.createdAt), fmtTime(u.lastLoginAt), u.banned ? "так" : ""]));
   const csv = "﻿" + rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
   const a = el("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "second-visuals-users.csv"; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);

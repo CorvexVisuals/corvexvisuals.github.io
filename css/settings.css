@@ -223,15 +223,15 @@
   border-radius: 6px;
 }
 
-.theme-option__preview--dark { background: #15111F; }
+.theme-option__preview--dark { background: #0A0A0A; }
 .theme-option__preview--dark i { background: var(--color-accent); width: 40%; }
-.theme-option__preview--dark b { background: #261E36; }
+.theme-option__preview--dark b { background: #2A2A2A; }
 
 .theme-option__preview--light { background: #F7F3EE; border: 1px solid rgba(30, 23, 41, 0.12); }
 .theme-option__preview--light i { background: var(--color-accent); width: 40%; }
 .theme-option__preview--light b { background: #FFFFFF; border: 1px solid rgba(30, 23, 41, 0.1); }
 
-.theme-option__preview--system { background: linear-gradient(135deg, #15111F 50%, #F7F3EE 50%); }
+.theme-option__preview--system { background: linear-gradient(135deg, #0A0A0A 50%, #F7F3EE 50%); }
 .theme-option__preview--system i { background: var(--color-accent); width: 40%; }
 .theme-option__preview--system b { background: rgba(127, 120, 140, 0.45); }
 

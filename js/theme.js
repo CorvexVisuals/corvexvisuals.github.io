@@ -17,7 +17,7 @@
   "use strict";
 
   var KEY = "sv_theme";
-  var DEFAULT = { mode: "dark", accent: "#5EE6C8" };
+  var DEFAULT = { mode: "dark", accent: "#F2F2F2" };
 
   var PRESETS = [
     { name: "М'ятний", value: "#5EE6C8" },
@@ -31,8 +31,8 @@
   ];
 
   // Фон кожної теми — той самий, що в css/base.css
-  var BG = { dark: "#15111F", light: "#F7F3EE" };
-  var DARK_TEXT = "#15111F";
+  var BG = { dark: "#0A0A0A", light: "#F7F3EE" };
+  var DARK_TEXT = "#0A0A0A";
   var WHITE = "#FFFFFF";
 
   /* ---------- Кольорова математика ---------- */
@@ -111,9 +111,8 @@
   }
 
   function normalize(v) {
-    var mode = v.mode === "light" || v.mode === "system" ? v.mode : "dark";
-    var accent = /^#[0-9a-f]{6}$/i.test(v.accent || "") ? v.accent.toUpperCase() : DEFAULT.accent;
-    return { mode: mode, accent: accent };
+    // Сайт чорно-білий: одна темна тема і білий акцент, вибір теми й кольору ігнорується
+    return { mode: "dark", accent: "#F2F2F2" };
   }
 
   function resolvedMode(mode) {

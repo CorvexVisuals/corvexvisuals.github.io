@@ -79,9 +79,6 @@ function renderProfile() {
   $('[data-fact="provider"]').textContent = PROVIDERS[providerOf(user)] || providerOf(user);
   const created = profile && profile.createdAt && profile.createdAt.toDate ? profile.createdAt.toDate() : new Date(user.metadata.creationTime);
   $('[data-fact="created"]').textContent = created.toLocaleDateString((window.SVI18n ? window.SVI18n.locale : "uk-UA"));
-  const plan = $('[data-fact="plan"]');
-  plan.innerHTML = "";
-  plan.textContent = "Безкоштовно · усі функції відкриті";
   $('[data-fact="minecraft"]').textContent = profile && profile.mcName ? profile.mcName : "Не привʼязано · увійди в лаунчері через Microsoft";
 
   // Безпека: для входу через Google/Microsoft пароль не потрібен
