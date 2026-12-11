@@ -1313,3 +1313,14 @@
 :root[data-theme="light"] img[src$="tiktok.svg"] {
   filter: brightness(0.15);
 }
+
+
+/* ---- FAQ (часті запитання) ---- */
+.faq h2 { margin: 0 0 14px; }
+.faq__item { border-top: 1px solid rgba(255,255,255,.10); padding: 14px 2px; }
+.faq__item:first-of-type { border-top: 0; }
+.faq__item summary { cursor: pointer; font-weight: 600; list-style: none; }
+.faq__item summary::-webkit-details-marker { display: none; }
+.faq__item summary::after { content: "+"; float: right; opacity: .6; }
+.faq__item[open] summary::after { content: "–"; }
+.faq__item p { margin: 10px 0 0; opacity: .8; }
