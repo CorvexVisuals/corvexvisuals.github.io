@@ -55,9 +55,9 @@ python -m http.server 8000
 ## Кнопка «Завантажити»
 
 Усі кнопки «Завантажити» ведуть на
-`https://github.com/CorvexVisuals/corvexvisuals.github.io/releases/latest/download/SecondVisuals-Setup.exe`
+`https://github.com/CorvexVisuals/corvexvisuals.github.io/releases/latest` (файл `CorvexVisuals-<версія>-Setup.exe`)
 — це файл з **останнього релізу** цього репозиторію. Щоб випустити нову версію лаунчера:
-запусти `build-exe.bat` у теці лаунчера (спершу збільш у ньому `VER`) і додай `build\SecondVisuals-Setup.exe` у новий реліз
+запусти `build-exe.bat` у теці лаунчера (спершу збільш у ньому `VER`) і додай `build\CorvexVisuals-<версія>-Setup.exe` і `SecondVisuals.jar` у новий реліз
 (з тією самою назвою файлу). Правити сайт не треба.
 
 ## Публікація на GitHub Pages

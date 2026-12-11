@@ -57,4 +57,20 @@
   document.querySelectorAll("[data-year]").forEach(function (el) {
     el.textContent = year;
   });
+  /* ---------- Кнопки «Завантажити»: пряме посилання на установник останнього релізу ---------- */
+  // Без JS кнопка веде на сторінку релізу; тут підставляємо файл CorvexVisuals-<версія>-Setup.exe і версію в підписі.
+  const dl = document.querySelectorAll('a[href$="/releases/latest"]');
+  if (dl.length && window.fetch) {
+    fetch("https://api.github.com/repos/CorvexVisuals/corvexvisuals.github.io/releases/latest")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rel) {
+        if (!rel || !rel.assets) return;
+        const a = rel.assets.find(function (x) { return /-Setup\.exe$/i.test(x.name); });
+        if (!a) return;
+        dl.forEach(function (el) { el.href = a.browser_download_url; el.setAttribute("download", a.name); });
+        const ver = String(rel.tag_name || "").replace(/^v/, "");
+        document.querySelectorAll("[data-version]").forEach(function (el) { el.textContent = ver; });
+      })
+      .catch(function () { /* лишається посилання на сторінку релізу */ });
+  }
 })();
