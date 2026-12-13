@@ -5,7 +5,7 @@
 const fs = require("fs");
 const BASE = (process.argv[2] || "https://corvexvisuals.github.io/").replace(/\/?$/, "/");
 const PAGES = ["index", "features", "support"];       // public pages; settings, admin and link stay noindex
-const IMAGE = BASE + "assets/og-image.png";
+const IMAGE = BASE + "assets/og-corvex.png";
 
 function pick(html, re) { const m = html.match(re); return m ? m[1] : ""; }
 
@@ -38,7 +38,8 @@ for (const name of PAGES) {
     const ld = {
       "@context": "https://schema.org",
       "@graph": [
-        { "@type": "WebSite", name: "Corvex Visuals", url: BASE, inLanguage: ["uk", "ru", "en"] },
+        { "@type": "WebSite", name: "Corvex Visuals", alternateName: "Corvex", url: BASE, inLanguage: ["uk", "ru", "en"] },
+        { "@type": "Organization", name: "Corvex Visuals", url: BASE, logo: BASE + "assets/logo/favicon-512.png" },
         { "@type": "SoftwareApplication", name: "Corvex Visuals", applicationCategory: "GameApplication", operatingSystem: "Windows",
           description: desc, url: BASE, image: IMAGE, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
       ],

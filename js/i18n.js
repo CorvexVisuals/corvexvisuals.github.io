@@ -28,7 +28,11 @@
 
   function known(code) { return LANGS.some(function (l) { return l.code === code; }); }
 
+  /* Пошукові роботи завжди бачать українську версію: так у видачі Google заголовок і опис українські (а переклад робить сам Google). */
+  var BOT = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|telegrambot|lighthouse/i.test(navigator.userAgent || "");
+
   function detect() {
+    if (BOT) return "uk";
     try { var s = localStorage.getItem(KEY); if (known(s)) return s; } catch (e) { /* немає доступу — не страшно */ }
     var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
     for (var i = 0; i < list.length; i++) {
