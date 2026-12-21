@@ -1,10 +1,10 @@
 /* =========================================================
    sv-supabase.js — спільне підключення до Supabase для всього сайту
-   (вхід, профіль користувача, ролі, преміум, підтримка, адмінка).
+   (вхід, профіль користувача, ролі, підтримка, адмінка).
    Замінює sv-firebase.js. Підключається як модуль з auth.js, admin.js,
    settings.js, support-tickets.js і link.js.
 
-   ВАЖЛИВО: усе, що тут перевіряється (адмін, преміум, блокування),
+   ВАЖЛИВО: усе, що тут перевіряється (адмін, блокування),
    — лише для показу в інтерфейсі. Справжній захист — правила RLS
    в базі (supabase/schema.sql): саме сервер вирішує, хто що може.
    ========================================================= */
@@ -14,7 +14,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const cfg = (window.SV_CONFIG || {}).supabase || {};
 if (!cfg.url || !cfg.key) throw new Error("not-configured");
 
-/* Власник сайту: довічний преміум, його не можна заблокувати чи
+/* Власник сайту: його не можна заблокувати чи
    зняти, тільки він додає й видаляє адмінів.
    Той самий email записаний у supabase/schema.sql (is_owner) — міняти в обох місцях. */
 export const OWNER_EMAIL = "secondvisuals2@gmail.com";
@@ -28,7 +28,10 @@ export const sb = createClient(cfg.url, cfg.key, {
 });
 
 // Куди вести людину з листа (підтвердження пошти, новий пароль): на цей самий сайт
-const SITE = location.origin + location.pathname.replace(/[^/]*$/, "");
+// Адреса, на яку Supabase повертає людину після входу чи підтвердження пошти. Для файлу з диска і для чужих адрес
+// (де її немає в дозволених у Supabase) беремо справжню адресу сайту, інакше буде 404.
+const PROD_SITE = "https://corvexvisuals.github.io/";
+const SITE = /^https:\/\/corvexvisuals\.github\.io$/.test(location.origin) ? location.origin + location.pathname.replace(/[^/]*$/, "") : PROD_SITE;
 
 /* ---------- Помилки: приводимо до простих кодів, які знають сторінки ---------- */
 function fail(e) {
@@ -43,6 +46,8 @@ function fail(e) {
   else if (c === "email_not_confirmed") code = "auth/email-not-confirmed";
   else if (c === "validation_failed" || c === "email_address_invalid") code = "auth/invalid-email";
   else if (c === "same_password") code = "auth/same-password";
+  else if (c === "mfa_verification_failed" || c === "mfa_challenge_expired") code = "auth/invalid-mfa-code";
+  else if (c === "mfa_factor_not_found" || c === "mfa_no_factor") code = "auth/mfa-unavailable";
   else if (c === "42501" || /row-level security|not allowed|permission/i.test(m)) code = "permission-denied";
   else if (/failed to fetch|network/i.test(m)) code = "auth/network-request-failed";
   const err = new Error(m);
@@ -79,13 +84,14 @@ function shimUser(u, nameOverride) {
     displayName: nameOverride != null ? nameOverride : (meta.name || meta.full_name || ""),
     emailVerified: !!u.email_confirmed_at,
     providerData: [{ providerId: PROVIDER_IDS[p] || p }],
+    // Чи є в людини пароль Corvex: або вхід поштою, або пароль, створений після входу через Microsoft/GitHub
+    hasPassword: ((u.app_metadata && u.app_metadata.providers) || [p]).includes("email") || !!meta.corvex_pw,
     metadata: { creationTime: u.created_at },
   };
 }
 
 function shimProfile(r) {
   if (!r) return null;
-  const premium = r.premium_forever ? { forever: true } : r.premium_until ? { until: ts(r.premium_until) } : undefined;
   return {
     id: r.id,
     email: r.email,
@@ -93,22 +99,12 @@ function shimProfile(r) {
     provider: PROVIDER_IDS[r.provider] || r.provider,
     createdAt: ts(r.created_at),
     lastLoginAt: ts(r.last_login_at),
-    premium,
     banned: r.banned_at ? { by: r.banned_by, at: ts(r.banned_at) } : undefined,
     settings: r.settings || undefined,
+    eventsConsent: !!r.events_consent,
     mcName: r.mc_name || "",
     mcUuid: r.mc_uuid || "",
   };
-}
-
-// Чи діє преміум: власник — завжди; інші — якщо видано назавжди або дата ще не минула
-export function premiumState(user, profile) {
-  if (isOwner(user)) return { active: true, forever: true };
-  const p = profile && profile.premium;
-  if (!p) return { active: false };
-  if (p.forever) return { active: true, forever: true };
-  const until = p.until && p.until.toDate ? p.until.toDate() : null;
-  return { active: !!until && until > new Date(), until };
 }
 
 // Рядок із таблиці адмінів (там же назва ролі, напр. «Головний розробник»), або null
@@ -145,7 +141,7 @@ async function loadProfile(user) {
 export async function refreshVerification() { return false; }
 
 /* Усе про поточного користувача одним викликом:
-   { user, profile, avatar, admin, owner, premium, banned } */
+   { user, profile, avatar, admin, owner, banned } */
 export async function loadAccount(user) {
   if (!user) return null;
   let profile = null;
@@ -185,10 +181,30 @@ export async function loadAccount(user) {
     owner,
     admin: owner || !!row,
     title: owner ? "Власник" : row ? row.title || "Адмін" : null,
-    premium: premiumState(user, profile),
     banned: !owner && !!(profile && profile.banned),
   };
 }
+
+/* ---------- Двоетапна перевірка (2FA, код із застосунку) ----------
+   Якщо в акаунті ввімкнена 2FA, а код ще не введено, сесія має рівень aal1.
+   Такого користувача сайт НЕ вважає ввійшовим, поки він не введе код. */
+function aalOf(session) {
+  try {
+    const b = session.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(b)).aal || "aal1";
+  } catch (e) { return "aal1"; }
+}
+export function needsMfa(session) {
+  if (!session || !session.user) return false;
+  const has = (session.user.factors || []).some((f) => f.status === "verified");
+  return has && aalOf(session) !== "aal2";
+}
+// Сесія є, але чекає на код 2FA
+export async function mfaPending() {
+  const { data } = await sb.auth.getSession();
+  return needsMfa(data.session);
+}
+const readySession = (session) => (session && session.user && !needsMfa(session) ? session : null);
 
 /* Швидка підписка: cb(user | null) — лише сесія, без запитів до бази */
 export function onUser(cb) {
@@ -196,7 +212,7 @@ export function onUser(cb) {
   sb.auth.onAuthStateChange((event, session) => {
     const mine = ++n;
     // Не робимо запитів прямо в обробнику (Supabase може зависнути) — лише після нього
-    setTimeout(() => { if (mine === n) cb(session && session.user ? shimUser(session.user) : null); }, 0);
+    setTimeout(() => { const ss = readySession(session); if (mine === n) cb(ss ? shimUser(ss.user) : null); }, 0);
   });
 }
 
@@ -207,7 +223,8 @@ export function onAccount(cb) {
   sb.auth.onAuthStateChange((event, session) => {
     const mine = ++n;
     setTimeout(async () => {
-      const acc = session && session.user ? await loadAccount(shimUser(session.user)) : null;
+      const ss = readySession(session);
+      const acc = ss ? await loadAccount(shimUser(ss.user)) : null;
       if (mine === n) cb(acc);
     }, 0);
   });
@@ -215,7 +232,8 @@ export function onAccount(cb) {
 
 export async function currentUser() {
   const { data } = await sb.auth.getSession();
-  return data.session ? shimUser(data.session.user) : null;
+  const ss = readySession(data.session);
+  return ss ? shimUser(ss.user) : null;
 }
 
 /* ---------- Вхід і вихід ---------- */
@@ -238,6 +256,39 @@ export async function signInWithProvider(provider) {
   if (provider === "azure") options.scopes = "email";
   if (provider === "github") options.scopes = "user:email";
   ok(await sb.auth.signInWithOAuth({ provider, options }));
+}
+
+// Другий крок входу: шестизначний код із застосунку-автентифікатора
+export async function verifyMfaCode(code) {
+  const f = ok(await sb.auth.mfa.listFactors());
+  const factor = (f.totp || []).find((x) => x.status === "verified");
+  if (!factor) throw fail({ code: "mfa_no_factor", message: "no factor" });
+  ok(await sb.auth.mfa.challengeAndVerify({ factorId: factor.id, code: String(code).replace(/\s/g, "") }));
+}
+
+// Увімкнути 2FA: повертає { id, qr, secret }, потім confirmMfa(id, code)
+export async function startMfaEnroll() {
+  const d = ok(await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Corvex " + Date.now() }));
+  return { id: d.id, qr: d.totp.qr_code, secret: d.totp.secret };
+}
+export async function confirmMfa(factorId, code) {
+  ok(await sb.auth.mfa.challengeAndVerify({ factorId, code: String(code).replace(/\s/g, "") }));
+}
+export async function cancelMfaEnroll(factorId) {
+  await sb.auth.mfa.unenroll({ factorId }).catch(() => {});
+}
+export async function hasMfa() {
+  const f = ok(await sb.auth.mfa.listFactors());
+  return (f.totp || []).some((x) => x.status === "verified");
+}
+export async function disableMfa() {
+  const f = ok(await sb.auth.mfa.listFactors());
+  for (const x of f.totp || []) ok(await sb.auth.mfa.unenroll({ factorId: x.id }));
+}
+
+// Пароль для акаунта, створеного через Microsoft/GitHub (потім можна входити й поштою)
+export async function setCorvexPassword(newPassword) {
+  ok(await sb.auth.updateUser({ password: newPassword, data: { corvex_pw: true } }));
 }
 
 export async function signOut() {
@@ -303,6 +354,79 @@ export function notifyAccountChanged() {
   document.dispatchEvent(new CustomEvent("sv:account-changed"));
 }
 
+/* =========================================================
+   ПОДІЇ ДЛЯ АДМІН-ПАНЕЛІ (лише зі згодою людини)
+   Записуємо: час, тип, джерело, ідентифікатор (id акаунта або випадковий id браузера для гостя).
+   Не записуємо паролі, токени, IP. Таблицю й функції створює supabase/events.sql.
+   ========================================================= */
+const CONSENT_KEY = "sv_events_consent";      // "yes" | "no" | немає = ще не питали
+const CONSENT_DIRTY = "sv_events_consent_dirty"; // відповідь дана на цьому пристрої й ще не збережена в акаунті
+const ANON_KEY = "sv_anon_id";
+const LS = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* немає доступу — не страшно */ } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* */ } },
+};
+
+export function eventsConsent() { return LS.get(CONSENT_KEY); }
+
+function anonId() {
+  let id = LS.get(ANON_KEY);
+  if (!/^[0-9a-f-]{36}$/.test(id || "")) { id = crypto.randomUUID(); LS.set(ANON_KEY, id); }
+  return id;
+}
+
+// Людина відповіла на банер або змінила перемикач у налаштуваннях
+export async function setEventsConsent(yes) {
+  LS.set(CONSENT_KEY, yes ? "yes" : "no");
+  if (!yes) LS.del(ANON_KEY);   // випадковий id браузера більше не потрібен
+  const u = await currentUser();
+  if (u) {
+    await sb.from("profiles").update({ events_consent: !!yes }).eq("id", u.uid).then(() => {}, () => {});
+    LS.del(CONSENT_DIRTY);
+  } else {
+    LS.set(CONSENT_DIRTY, "1");
+  }
+}
+
+// Подія з сайту. Нічого не робить без згоди; помилки ковтає (аналітика не має ламати сайт)
+export async function logEvent(type, source = "site") {
+  if (eventsConsent() !== "yes") return;
+  try { await sb.rpc("log_event", { p_type: type, p_source: source, p_anon: anonId() }); } catch (e) { /* */ }
+}
+
+// Після входу: узгоджуємо згоду браузера й акаунта, потім пишемо «увійшов» (база сама зробить із нього «зареєструвався» для нового акаунта)
+async function onSignedIn(session) {
+  if (!session || !session.user || needsMfa(session)) return;
+  const uid = session.user.id;
+  try {
+    if (LS.get(CONSENT_DIRTY)) {
+      await sb.from("profiles").update({ events_consent: eventsConsent() === "yes" }).eq("id", uid);
+      LS.del(CONSENT_DIRTY);
+    } else {
+      const r = await sb.from("profiles").select("events_consent").eq("id", uid).maybeSingle();
+      if (r.data) LS.set(CONSENT_KEY, r.data.events_consent ? "yes" : (eventsConsent() || "no"));
+    }
+    // Один запис на один справжній вхід: last_sign_in_at змінюється лише при новому вході
+    const mark = uid + "|" + (session.user.last_sign_in_at || "");
+    if (LS.get("sv_login_logged") === mark) return;
+    LS.set("sv_login_logged", mark);
+    await logEvent("login");
+  } catch (e) { /* */ }
+}
+sb.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_IN" || event === "INITIAL_SESSION" || event === "MFA_CHALLENGE_VERIFIED") setTimeout(() => onSignedIn(session), 0);
+});
+
+// Для адмінів: події за період і тип. Не більше 5000 останніх.
+export async function listEvents({ from, to, type } = {}) {
+  let q = sb.from("events").select("id,at,type,source,actor,user_id").order("at", { ascending: false }).limit(5000);
+  if (from) q = q.gte("at", from.toISOString());
+  if (to) q = q.lt("at", to.toISOString());
+  if (type && type !== "all") q = q.eq("type", type);
+  return ok(await q).map((r) => ({ id: r.id, at: ts(r.at), type: r.type, source: r.source, actor: r.actor, userId: r.user_id }));
+}
+
 /* ---------- Вхід у лаунчер ---------- */
 // Окремий ключ для лаунчера (сесію сайту лаунчеру не віддаємо)
 export async function createLauncherToken() {
@@ -324,7 +448,6 @@ export async function exportMyData(account) {
     exportedAt: new Date().toISOString(),
     account: { id: account.user.uid, email: account.user.email, nickname: account.user.displayName, createdAt: iso(p.createdAt), lastLoginAt: iso(p.lastLoginAt), signInMethod: providerOf(account.user) },
     settings: p.settings || null,
-    premium: p.premium ? { forever: !!p.premium.forever, until: iso(p.premium.until) } : null,
     hasAvatar: !!account.avatar,
     supportTickets: tickets.map((t) => ({ id: t.id, status: t.status, message: t.message, createdAt: iso(t.createdAt), updatedAt: iso(t.updatedAt), messages: t.messages })),
   };
@@ -383,14 +506,6 @@ export async function listUsers() {
 export async function findUserByEmail(email) {
   const r = ok(await sb.from("profiles").select("id,email").ilike("email", email).limit(1));
   return r[0] ? { id: r[0].id, email: r[0].email } : null;
-}
-
-// value: null — забрати, { forever: true } або { until: Date }
-export async function setPremium(uid, value) {
-  const row = { premium_forever: false, premium_until: null };
-  if (value && value.forever) row.premium_forever = true;
-  else if (value && value.until) row.premium_until = value.until.toISOString();
-  ok(await sb.from("profiles").update(row).eq("id", uid));
 }
 
 export async function setBanned(uid, banned, byUid) {

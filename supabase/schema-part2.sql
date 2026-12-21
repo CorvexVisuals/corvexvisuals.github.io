@@ -51,8 +51,6 @@ begin
       'uid', p.id,
       'email', p.email,
       'name', p.name,
-      'premium_forever', p.premium_forever,
-      'premium_until', p.premium_until,
       'banned', p.banned_at is not null,
       'settings', p.settings,
       'avatar', (select a.data from public.avatars a where a.uid = p.id),

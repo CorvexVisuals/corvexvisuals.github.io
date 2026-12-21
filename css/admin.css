@@ -370,11 +370,6 @@
   border-color: rgba(var(--text-rgb), 0.5);
 }
 
-.admin-premium {
-  color: var(--color-accent);
-  font-weight: 800;
-}
-
 .admin-actions {
   text-align: right;
 }
@@ -569,3 +564,18 @@
     font-size: 1.8rem;
   }
 }
+
+/* ---------- Події (вхід, реєстрація, скасування, лаунчер) ---------- */
+.admin-toolbar input[type="date"] { max-width: 170px; }
+.admin-events { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.admin-events li {
+  display: grid;
+  grid-template-columns: 150px 170px 1fr 90px;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9rem;
+  align-items: center;
+}
+.admin-events .admin-events__who { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .admin-events li { grid-template-columns: 1fr 1fr; } }

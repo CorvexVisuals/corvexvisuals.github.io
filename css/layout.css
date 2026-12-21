@@ -486,3 +486,22 @@
 @keyframes sc-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
 @media (max-width: 760px) { .sc-widget { display: none; } .sc-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .sc-widget { animation: none; } }
+
+/* ---------- Телефон: шапка в один рядок і не накладається на вміст ---------- */
+@media (max-width: 560px) {
+  /* Під плаваючою панеллю — суцільна смуга фону, щоб картки під нею не просвічували */
+  .site-header {
+    background: rgba(var(--bg-rgb), 0.96);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    padding-block: 10px;
+  }
+  .site-header__inner { gap: 8px; padding: 6px 8px 6px 12px; }
+  .site-header__inner .logo { min-width: 0; gap: 8px; }
+  .logo__text { white-space: nowrap; font-size: 0.95rem; letter-spacing: -0.02em; }
+  .logo img { width: 36px; height: 36px; flex: none; }
+}
+/* Дуже вузькі екрани: лише знак (раніше ховали від 340 px) */
+@media (max-width: 380px) {
+  .logo__text { display: none; }
+}

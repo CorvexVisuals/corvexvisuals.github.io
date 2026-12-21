@@ -228,6 +228,9 @@
                   <p class="form__hint">Адреса зміниться, коли ти відкриєш посилання з листа.</p>
                 </form>
               </div>
+
+              <!-- Пароль (якщо ще немає) і двоетапна перевірка: js/account-setup.js -->
+              <div data-setup-box></div>
             </section>
 
             <!-- ===== МОВА ===== -->
@@ -276,6 +279,13 @@
                   <strong>Що ми зберігаємо</strong>
                   <p class="settings-sub">Пошту, нік, фото, налаштування вигляду й мови та звернення в підтримку. Пароль зберігається лише в захешованому вигляді.</p>
                 </div>
+              </div>
+              <div class="settings-row">
+                <div>
+                  <strong>Записувати події входу</strong>
+                  <p class="settings-sub">Якщо дозволиш, ми записуємо час і тип події (увійшов, зареєструвався, скасував вхід, запустив лаунчер) та ідентифікатор акаунта. Без паролів, токенів і IP-адреси, зберігається 90 днів. Бачать лише адміністратори.</p>
+                </div>
+                <label class="theme-option__name"><input type="checkbox" data-events-consent> Дозволити</label>
               </div>
               <div class="settings-row">
                 <div>
@@ -341,6 +351,7 @@
       <ul class="socials">
         <li><a class="social-btn" href="https://t.me/secondvisuals" target="_blank" rel="noopener" aria-label="Підпишись на Telegram" title="Підпишись на Telegram"><img src="assets/icons/telegram.svg" alt="" width="22" height="22"></a></li>
         <li><a class="social-btn" href="https://www.tiktok.com/@corvexvisuals" target="_blank" rel="noopener" aria-label="Підпишись на TikTok" title="Підпишись на TikTok"><img src="assets/icons/tiktok.svg" alt="" width="22" height="22"></a></li>
+        <li><a class="social-btn" href="#" target="_blank" rel="noopener" hidden aria-label="Відкрити Telegram-бот" title="Відкрити Telegram-бот" data-bot-link><img src="assets/icons/bot.svg" alt="" width="22" height="22"></a></li>
       </ul>
       <p class="site-footer__note">Corvex Visuals не є офіційним продуктом Minecraft. Не схвалено та не пов'язано з Mojang або Microsoft.</p>
     </div>

@@ -79,6 +79,22 @@
       </div>
     </div>
 
+    <!-- Стан 1б: акаунт із двоетапною перевіркою — потрібен код -->
+    <div class="auth-dialog__view" data-view="mfa" hidden>
+      <h2 class="auth-dialog__title">Двоетапна перевірка</h2>
+      <p class="auth-dialog__text">Введи шестизначний код із застосунку-автентифікатора.</p>
+      <form class="auth-form" novalidate data-mfa-form>
+        <div class="form__field">
+          <label class="form__label" for="auth-mfa">Код</label>
+          <input class="form__input" type="text" id="auth-mfa" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" required>
+        </div>
+        <div class="auth-form__actions">
+          <button class="btn btn--primary btn--block" type="submit" data-mfa-submit>Підтвердити</button>
+          <button class="btn btn--ghost btn--block" type="button" data-mfa-logout>Вийти</button>
+        </div>
+      </form>
+    </div>
+
     <!-- Стан 2: увійшов -->
     <div class="auth-dialog__view" data-view="signed-in" hidden>
       <div class="auth-profile">
@@ -89,7 +105,6 @@
         </div>
       </div>
       <div class="auth-badges">
-        <span class="auth-badge auth-badge--premium" data-auth-premium hidden></span>
         <span class="auth-badge" data-auth-role hidden></span>
       </div>
       <p class="auth-dialog__msg is-error" data-auth-banned hidden>
@@ -115,7 +130,7 @@
   const emailInput = $("#auth-email");
   const passInput = $("#auth-password");
   const msgEl = $("[data-auth-msg]");
-  const busyButtons = dialog.querySelectorAll("[data-auth-signin], [data-auth-signup], [data-auth-reset], [data-auth-provider]");
+  const busyButtons = dialog.querySelectorAll("[data-auth-signin], [data-auth-signup], [data-auth-reset], [data-auth-provider], [data-mfa-submit]");
 
   function showMessage(text, kind) {
     msgEl.textContent = text || "";
@@ -141,6 +156,11 @@
     });
   });
   $("[data-auth-close]").addEventListener("click", () => dialog.close());
+  // «Скасував вхід»: закрив вікно, так і не ввійшовши (подія пишеться лише зі згодою — див. sv-supabase.js)
+  dialog.addEventListener("close", () => {
+    if (currentUser || mfaNeeded || signupSent) { signupSent = false; return; }
+    ready.then(() => svMod.logEvent("login_cancel")).catch(() => {});
+  });
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
 
   /* ---------- Показати / сховати пароль ---------- */
@@ -156,7 +176,9 @@
      одразу було видно, що ти в акаунті.
      ========================================================= */
   let currentUser = null;
-  let account = null;     // { profile, admin, owner, premium, banned } — див. sv-supabase.js
+  let mfaNeeded = false;  // сесія є, але потрібен код двоетапної перевірки
+  let signupSent = false; // людина створила акаунт і чекає лист — закриття вікна не «скасування»
+  let account = null;     // { profile, admin, owner, banned } — див. sv-supabase.js
   let svMod = null;       // сам модуль sv-supabase.js
 
   function reloadAccount(user) {
@@ -173,9 +195,17 @@
         sv.onUser((user) => {
           currentUser = user;
           account = null;
+          mfaNeeded = false;
           render();
-          if (user) reloadAccount(user);
+          if (user) { reloadAccount(user); return; }
+          sv.mfaPending().then((p) => {
+            if (!p || currentUser) return;
+            mfaNeeded = true;
+            render();
+            if (!dialog.open) dialog.showModal();
+          }).catch(() => {});
         });
+        offerEventsConsent(sv);
       })
     : Promise.reject(new Error("not-configured"));
   ready.catch(() => {}); // помилку покажемо, коли людина натисне кнопку
@@ -205,6 +235,8 @@
       case "auth/too-many-requests": return "Забагато спроб. Зачекай кілька хвилин і спробуй знову.";
       case "auth/network-request-failed": return "Немає з'єднання з інтернетом.";
       case "auth/email-not-confirmed": return "Пошту ще не підтверджено. Відкрий посилання з листа (зазирни в «Спам») або натисни «Створити акаунт» ще раз — ми надішлемо лист знову.";
+      case "auth/invalid-mfa-code": return "Невірний код. Спробуй ще раз.";
+      case "auth/mfa-unavailable": return "Двоетапну перевірку не знайдено. Вийди й увійди знову.";
       case "auth/user-disabled": return "Цей акаунт заблоковано.";
       case "permission-denied": return "Немає прав на цю дію.";
       default: return "Щось пішло не так. Спробуй ще раз.";
@@ -249,6 +281,7 @@
     if (!data) return;
     run(() =>
       svMod.signUp(data.email, data.password).then(() => {
+        signupSent = true;
         showMessage("Ми надіслали лист на " + data.email + ". Відкрий посилання з нього, щоб підтвердити пошту, — і увійди. Не бачиш листа — зазирни в «Спам».");
       })
     );
@@ -273,6 +306,18 @@
     });
   });
 
+  /* ---------- Код двоетапної перевірки ---------- */
+  const mfaInput = $("#auth-mfa");
+  $("[data-mfa-form]").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const code = mfaInput.value.replace(/\s/g, "");
+    if (!/^\d{6}$/.test(code)) { showMessage("Код — шість цифр.", "error"); mfaInput.focus(); return; }
+    run(() => svMod.verifyMfaCode(code).then(() => { mfaInput.value = ""; location.reload(); }));
+  });
+  $("[data-mfa-logout]").addEventListener("click", () => {
+    run(() => svMod.signOut().then(() => { mfaNeeded = false; render(); }));
+  });
+
   /* ---------- Вийти ---------- */
   $("[data-auth-logout]").addEventListener("click", () => {
     run(() => svMod.signOut());
@@ -285,11 +330,13 @@
 
   function render() {
     const user = currentUser;
-    $('[data-view="signed-out"]').hidden = !!user;
+    $('[data-view="signed-out"]').hidden = !!user || mfaNeeded;
+    $('[data-view="mfa"]').hidden = !mfaNeeded || !!user;
     $('[data-view="signed-in"]').hidden = !user;
     // Повідомлення — одразу під кнопками, з якими людина зараз працює
     if (user) $('[data-view="signed-in"]').appendChild(msgEl);
-    else $(".auth-form__actions").after(msgEl);
+    else if (mfaNeeded) $('[data-view="mfa"]').appendChild(msgEl);
+    else $('[data-view="signed-out"] .auth-form__actions').after(msgEl);
 
     if (user) {
       const name = displayName(account ? account.user : user);
@@ -297,10 +344,7 @@
       $("[data-auth-email]").textContent = user.email || "";
       paintAvatar($("[data-auth-letter]"), name, account && account.avatar);
 
-      // Преміум, роль і блокування — коли профіль підвантажився з бази
-      const prem = account && account.premium;
-      const premEl = $("[data-auth-premium]");
-      premEl.hidden = true;   // усе безкоштовне, значка преміуму немає
+      // Роль і блокування — коли профіль підвантажився з бази
       const roleEl = $("[data-auth-role]");
       roleEl.hidden = !(account && account.admin);
       roleEl.textContent = account && account.admin ? (account.title || (account.owner ? "Власник" : "Адмін")) : "";
@@ -328,6 +372,27 @@
 
   // Налаштування змінили нік чи фото — оновлюємо кнопку й вікно без перезавантаження
   document.addEventListener("sv:account-changed", () => { if (currentUser) reloadAccount(currentUser); });
+
+  /* ---------- Згода на запис подій (банер зі стислим поясненням) ---------- */
+  function offerEventsConsent(sv) {
+    if (sv.eventsConsent() !== null) return;
+    if (document.querySelector(".events-banner")) return;
+    const bar = document.createElement("div");
+    bar.className = "events-banner";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "Приватність");
+    bar.innerHTML = `
+      <p>Можна записувати, що ти увійшов, зареєструвався чи скасував вхід, і що запускав лаунчер: лише час, тип події та анонімний ідентифікатор. Без паролів, токенів і IP-адреси. Вимкнути можна будь-коли в «Налаштування → Приватність».</p>
+      <div class="events-banner__actions">
+        <button class="btn btn--primary btn--sm" type="button" data-consent="yes">Дозволити</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-consent="no">Ні, дякую</button>
+      </div>`;
+    bar.querySelectorAll("[data-consent]").forEach((b) => b.addEventListener("click", () => {
+      sv.setEventsConsent(b.dataset.consent === "yes");
+      bar.remove();
+    }));
+    document.body.appendChild(bar);
+  }
 
   render();
 })();

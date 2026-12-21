@@ -64,6 +64,7 @@
       <button class="admin-tab" role="tab" type="button" data-tab="users" aria-selected="false">Користувачі</button>
       <button class="admin-tab" role="tab" type="button" data-tab="admins" aria-selected="false">Адміни</button>
       <button class="admin-tab" role="tab" type="button" data-tab="support" aria-selected="false">Підтримка <span class="admin-tab__count" data-new-count hidden></span></button>
+      <button class="admin-tab" role="tab" type="button" data-tab="events" aria-selected="false">Події</button>
       <button class="admin-tab" role="tab" type="button" data-tab="log" aria-selected="false">Журнал дій</button>
     </nav>
 
@@ -135,6 +136,28 @@
         <div class="panel admin-thread" data-thread>
           <p class="admin-empty">Обери звернення зліва.</p>
         </div>
+      </div>
+    </section>
+
+    <!-- ===== ПОДІЇ ===== -->
+    <section class="admin-section" data-section="events" hidden>
+      <div class="admin-stats" data-event-stats></div>
+      <div class="admin-toolbar">
+        <select class="form__input admin-filter" aria-label="Тип події" data-event-type>
+          <option value="all">Усі події</option>
+          <option value="login">Увійшов</option>
+          <option value="signup">Зареєструвався</option>
+          <option value="login_cancel">Скасував вхід</option>
+          <option value="launcher_test">Тестував лаунчер</option>
+        </select>
+        <input class="form__input" type="date" aria-label="Від дати" data-event-from>
+        <input class="form__input" type="date" aria-label="До дати" data-event-to>
+        <button class="btn btn--ghost btn--sm" type="button" data-event-refresh>Оновити</button>
+      </div>
+      <p class="admin-note">Показано лише події людей, які дали згоду (банер на сайті або «Налаштування → Приватність»). Зберігаються: час, тип, джерело й ідентифікатор. Паролів, токенів і IP тут немає. Записи старші за 90 днів видаляються самі.</p>
+      <div class="panel">
+        <ul class="admin-events" data-events></ul>
+        <p class="admin-empty" data-events-empty hidden>Подій за цей період немає.</p>
       </div>
     </section>
 

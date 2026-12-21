@@ -1,7 +1,7 @@
 /* =========================================================
    admin.js — адмін-панель (admin.html)
    Розділи: Огляд, Користувачі (блокування), Адміни,
-   Підтримка (звернення і відповіді), Журнал дій.
+   Підтримка (звернення і відповіді), Події (вхід, реєстрація, скасування, лаунчер), Журнал дій.
 
    Що можна робити, перевіряє не цей файл, а правила RLS у базі
    (supabase/schema.sql). Тут — лише інтерфейс.
@@ -98,6 +98,7 @@ function showTab(name) {
   $$("[data-tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.tab === name)));
   $$("[data-section]").forEach((s) => { s.hidden = s.dataset.section !== name; });
   if (name === "log") loadLog();
+  if (name === "events") loadEvents();
   try { sessionStorage.setItem("sv_admin_tab", name); } catch (e) { /* немає доступу — не страшно */ }
 }
 
@@ -109,6 +110,7 @@ async function start() {
   bindUsers();
   bindAdmins();
   bindSupport();
+  bindEvents();
   await Promise.all([loadUsers(), loadAdmins(), loadTickets()]).catch(fail);
   renderOverview();
 }
@@ -391,7 +393,7 @@ async function openTicket(id) {
 // details were saved in Ukrainian ("до 01.02.2027", "назавжди", "забрано"): show them in the current language
 const trDetail = (d) => (/^до /.test(d) ? tr("до {0}", d.slice(3)) : tr(d));
 const ACTIONS = {
-  premium_grant: "видав преміум", premium_revoke: "забрав преміум", ban: "заблокував", unban: "розблокував",
+  ban: "заблокував", unban: "розблокував",
   admin_add: "додав адміна", admin_remove: "забрав права адміна", ticket_reply: "відповів у підтримці", ticket_status: "змінив статус звернення",
 };
 
@@ -408,4 +410,64 @@ async function loadLog() {
       ul.append(li);
     });
   } catch (e) { fail(e); }
+}
+
+/* =========================================================
+   ПОДІЇ: «увійшов», «зареєструвався», «скасував вхід», «тестував лаунчер»
+   Таблицю створює supabase/events.sql. Записи є лише від людей, які дали згоду.
+   ========================================================= */
+const EVENT_TYPES = { login: "Увійшов", signup: "Зареєструвався", login_cancel: "Скасував вхід", launcher_test: "Тестував лаунчер" };
+const EVENT_SOURCES = { site: "Сайт", launcher: "Лаунчер" };
+
+function bindEvents() {
+  $("[data-event-refresh]").addEventListener("click", loadEvents);
+  $("[data-event-type]").addEventListener("change", loadEvents);
+  $("[data-event-from]").addEventListener("change", loadEvents);
+  $("[data-event-to]").addEventListener("change", loadEvents);
+}
+
+// Хто це: пошта з профілю, якщо знаємо; інакше короткий id; гість — «гість»
+function eventWho(ev) {
+  if (!ev.userId) return tr("гість") + " · " + ev.actor.slice(0, 8);
+  const u = users.find((x) => x.id === ev.userId);
+  return u ? u.email : ev.userId.slice(0, 8);
+}
+
+async function loadEvents() {
+  const ul = $("[data-events]");
+  try {
+    const type = $("[data-event-type]").value;
+    const f = $("[data-event-from]").value;
+    const t = $("[data-event-to]").value;
+    const from = f ? new Date(f + "T00:00:00") : null;
+    const to = t ? new Date(new Date(t + "T00:00:00").getTime() + 864e5) : null;   // «до» включно: беремо до кінця цього дня
+
+    // Підрахунок за добу й тиждень — за всіма типами, незалежно від фільтра
+    const weekAgo = new Date(Date.now() - 7 * 864e5);
+    const recent = await SV.listEvents({ from: weekAgo });
+    const dayAgo = Date.now() - 864e5;
+    const stats = $("[data-event-stats]"); stats.innerHTML = "";
+    Object.keys(EVENT_TYPES).forEach((k) => {
+      const of = recent.filter((e) => e.type === k);
+      const day = of.filter((e) => e.at.toMillis() > dayAgo).length;
+      const box = el("div", "admin-stat");
+      box.append(el("span", "admin-stat__num", day + " / " + of.length), el("span", "admin-stat__label", tr(EVENT_TYPES[k]) + " · " + tr("доба / тиждень")));
+      stats.append(box);
+    });
+
+    const list = await SV.listEvents({ from, to, type });
+    ul.innerHTML = "";
+    $("[data-events-empty]").hidden = list.length > 0;
+    list.slice(0, 500).forEach((e) => {
+      const li = el("li");
+      li.append(el("span", "admin-muted", fmtTime(e.at)), el("strong", null, tr(EVENT_TYPES[e.type] || e.type)),
+        el("span", "admin-events__who", eventWho(e)), el("span", "admin-muted", tr(EVENT_SOURCES[e.source] || e.source)));
+      ul.append(li);
+    });
+  } catch (e) {
+    // таблиці ще немає (events.sql не застосовано) або немає прав
+    ul.innerHTML = "";
+    ul.append(el("li", "admin-muted", "Події ще не підключені: у базі немає таблиці events (supabase/events.sql)."));
+    console.warn("[admin] events", e);
+  }
 }

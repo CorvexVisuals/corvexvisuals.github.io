@@ -5,6 +5,7 @@
    ========================================================= */
 
 import * as SV from "./sv-supabase.js";
+import { mountAccountSetup } from "./account-setup.js";
 const { onAccount, saveSettings, saveAvatar, loadSkin, saveSkin, notifyAccountChanged, providerOf, RECOVERY } = SV;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -64,7 +65,7 @@ function nickOf(user) {
 }
 
 function renderProfile() {
-  const { user, profile, avatar, premium } = account;
+  const { user, profile, avatar } = account;
   const av = $("[data-avatar]");
   av.textContent = avatar ? "" : nickOf(user).charAt(0).toUpperCase();
   av.style.backgroundImage = avatar ? `url("${avatar}")` : "";
@@ -83,8 +84,18 @@ function renderProfile() {
 
   // Безпека: для входу через Google/Microsoft пароль не потрібен
   const prov = providerOf(user);
-  $("[data-password-only]").hidden = prov !== "password";
-  $("[data-oauth-note]").hidden = prov === "password";
+  const usesPassword = prov === "password" || !!user.hasPassword;
+  $("[data-password-only]").hidden = !usesPassword;
+  $("[data-oauth-note]").hidden = usesPassword;
+  // Пароль (для акаунта з Microsoft/GitHub) і 2FA — один раз для цього акаунта
+  const setupBox = $("[data-setup-box]");
+  if (setupBox.dataset.uid !== user.uid) {
+    setupBox.dataset.uid = user.uid;
+    mountAccountSetup(setupBox, SV, user, () => { SV.notifyAccountChanged(); }).catch((e) => console.warn("[settings] setup", e));
+  }
+  // Згода на запис подій
+  const consent = $("[data-events-consent]");
+  if (document.activeElement !== consent) consent.checked = SV.eventsConsent() === "yes" || !!(profile && profile.eventsConsent);
   $("[data-oauth-name]").textContent = PROVIDERS[prov] || prov;
 
   // Власника сайту видалити не можна (правила бази теж не дозволять)
@@ -330,6 +341,11 @@ $("[data-password-form]").addEventListener("submit", async (ev) => {
       toast("Пароль змінено.");
     } catch (e) { toast(errorText(e), true); }
   });
+});
+
+$("[data-events-consent]").addEventListener("change", async (ev) => {
+  try { await SV.setEventsConsent(ev.target.checked); toast(ev.target.checked ? "Дякуємо! Події входу записуватимуться." : "Записувати події більше не будемо."); }
+  catch (e) { toast(errorText(e), true); }
 });
 
 $("[data-pw-reset]").addEventListener("click", async () => {

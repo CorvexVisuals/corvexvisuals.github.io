@@ -7,6 +7,12 @@
 (function () {
   "use strict";
 
+  // Адреса Telegram-бота — з js/config.js (botUrl); у HTML лишається запасний href
+  const botUrl = (window.SV_CONFIG || {}).botUrl;
+  if (botUrl && /^https:\/\/t\.me\//.test(botUrl)) {
+    document.querySelectorAll("[data-bot-link]").forEach((a) => { a.href = botUrl; a.hidden = false; });
+  }
+
   /* ---------- Меню на телефоні ---------- */
   const toggle = document.querySelector(".nav-toggle"); // кнопка-бургер
   const nav = document.getElementById("site-nav");       // саме меню

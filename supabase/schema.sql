@@ -1,5 +1,5 @@
 -- =========================================================
--- Схема бази Supabase для Second Visuals.
+-- Схема бази Supabase для Corvex Visuals.
 -- Замінює Firestore. Виконується один раз: Supabase → SQL Editor → вставити → Run.
 -- Захист — це RLS-правила нижче (аналог firestore.rules), а не код сайту.
 -- Власник сайту: secondvisuals2@gmail.com (змінюй у функції is_owner()).
@@ -38,10 +38,9 @@ create table public.profiles (
   provider text not null default 'email',
   created_at timestamptz not null default now(),
   last_login_at timestamptz not null default now(),
-  premium_forever boolean not null default false,
-  premium_until timestamptz,
   banned_by uuid,
   banned_at timestamptz,
+  events_consent boolean not null default false,   -- згода записувати події входу (див. events.sql)
   settings jsonb check (
     settings is null or (
       settings ->> 'theme' in ('dark', 'light', 'system')
@@ -82,22 +81,21 @@ begin
   if auth.uid() is null then return new; end if;  -- запити з сервера/панелі Supabase
 
   if auth.uid() = old.id then
-    -- Людина міняє лише свої технічні поля; преміум і блокування — тільки адміни
-    new.premium_forever := old.premium_forever;
-    new.premium_until := old.premium_until;
+    -- Людина міняє лише свої технічні поля; блокування — тільки адміни
     new.banned_by := old.banned_by;
     new.banned_at := old.banned_at;
     new.created_at := old.created_at;
     new.email := lower(coalesce(auth.jwt() ->> 'email', old.email));
     new.last_login_at := now();
   elsif public.is_admin() then
-    -- Адмін чіпає лише преміум і блокування; профіль власника — тільки сам власник
+    -- Адмін чіпає лише блокування; профіль власника — тільки сам власник
     if old.email = 'secondvisuals2@gmail.com' and not public.is_owner() then
       raise exception 'owner profile is protected';
     end if;
     new.email := old.email; new.name := old.name; new.provider := old.provider;
     new.created_at := old.created_at; new.last_login_at := old.last_login_at;
     new.settings := old.settings;
+    new.events_consent := old.events_consent;
   else
     raise exception 'not allowed';
   end if;

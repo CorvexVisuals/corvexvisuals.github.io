@@ -59,6 +59,17 @@
         </div>
       </div>
 
+      <!-- Прийшов із лаунчера після входу через Microsoft і ще не має пароля Corvex (link.html?from=ms) -->
+      <div data-state="setup" hidden>
+        <h1>Створи акаунт Corvex</h1>
+        <p>Ти зайшов через Microsoft. Створи пароль — і той самий акаунт працюватиме на сайті й у лаунчері. Двоетапна перевірка (2FA) додасть захисту. Це можна пропустити.</p>
+        <div class="link-actions" data-setup-box style="margin-top:22px;text-align:left"></div>
+        <div class="link-actions" style="margin-top:22px">
+          <button class="btn btn--primary btn--block" type="button" data-setup-next>Далі</button>
+        </div>
+        <p class="link-note">Якщо в тебе вже є акаунт Corvex з такою самою поштою, новий не створюється: профіль той самий.</p>
+      </div>
+
       <!-- Увійшов: підтвердження -->
       <div data-state="confirm" hidden>
         <h1>Увійти в лаунчер?</h1>
