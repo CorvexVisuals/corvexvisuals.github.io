@@ -21,7 +21,7 @@ for (const name of PAGES) {
     "  <!-- seo:start (скрипт scripts/seo.js; адресу змінюй там) -->",
     `  <link rel="canonical" href="${url}">`,
     '  <meta property="og:type" content="website">',
-    '  <meta property="og:site_name" content="Corvex Visuals">',
+    '  <meta property="og:site_name" content="Corvex Client">',
     `  <meta property="og:title" content="${title}">`,
     `  <meta property="og:description" content="${desc}">`,
     `  <meta property="og:url" content="${url}">`,
@@ -38,9 +38,9 @@ for (const name of PAGES) {
     const ld = {
       "@context": "https://schema.org",
       "@graph": [
-        { "@type": "WebSite", name: "Corvex Visuals", alternateName: "Corvex", url: BASE, inLanguage: ["uk", "ru", "en"] },
-        { "@type": "Organization", name: "Corvex Visuals", url: BASE, logo: BASE + "assets/logo/favicon-512.png" },
-        { "@type": "SoftwareApplication", name: "Corvex Visuals", applicationCategory: "GameApplication", operatingSystem: "Windows",
+        { "@type": "WebSite", name: "Corvex Client", alternateName: "Corvex", url: BASE, inLanguage: ["uk", "ru", "en"] },
+        { "@type": "Organization", name: "Corvex Client", url: BASE, logo: BASE + "assets/logo/favicon-512.png" },
+        { "@type": "SoftwareApplication", name: "Corvex Client", applicationCategory: "GameApplication", operatingSystem: "Windows",
           description: desc, url: BASE, image: IMAGE, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
       ],
     };

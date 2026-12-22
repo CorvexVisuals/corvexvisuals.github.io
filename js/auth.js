@@ -38,7 +38,7 @@
     <!-- Стан 1: ще не увійшов -->
     <div class="auth-dialog__view" data-view="signed-out">
       <h2 class="auth-dialog__title" id="auth-title">Вхід в акаунт</h2>
-      <p class="auth-dialog__text">Увійди або створи акаунт Corvex Visuals.</p>
+      <p class="auth-dialog__text">Увійди або створи акаунт Corvex Client.</p>
 
       <form class="auth-form" novalidate data-auth-form>
         <div class="form__field">
