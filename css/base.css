@@ -11,8 +11,8 @@
    або з прозорістю. Нових яскравих кольорів немає. */
 :root {
   /* Головні кольори */
-  --color-bg: #0A0A0A;            /* фон сторінки (темно-сливовий) */
-  --color-accent: #F2F2F2;        /* акцент (м'ятний) — кнопки, посилання */
+  --color-bg: #07120C;            /* фон сторінки (темно-сливовий) */
+  --color-accent: #3DDC84;        /* акцент (м'ятний) — кнопки, посилання */
   --color-text: #F2F2F2;          /* основний текст (теплий білий) */
 
   /* Похідні відтінки сливового — для карток і блоків */
@@ -52,9 +52,10 @@
   /* Ті самі кольори як числа R, G, B — щоб робити напівпрозорі відтінки:
      rgba(var(--accent-rgb), 0.3). Акцент (колір і текст на ньому) підставляє
      js/theme.js — людина може обрати свій у налаштуваннях. */
-  --accent-rgb: 242, 242, 242;
+  --accent-rgb: 61, 220, 132;
+  --accent2: #98DC0D;               /* другий колір пари, як у лаунчері */
   --text-rgb: 242, 242, 242;
-  --bg-rgb: 10, 10, 10;
+  --bg-rgb: 7, 18, 12;
   color-scheme: dark;
 }
 
@@ -101,7 +102,9 @@ body::before {
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(ellipse at 50% 40%, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.85)),
+    radial-gradient(ellipse at 12% 0%, rgba(61, 220, 132, 0.20), transparent 55%),
+    radial-gradient(ellipse at 95% 90%, rgba(152, 220, 13, 0.13), transparent 55%),
+    linear-gradient(rgba(8, 40, 24, 0.62), rgba(5, 18, 11, 0.88)),
     url("../assets/images/marble.jpg") center / cover no-repeat;
   pointer-events: none;
 }

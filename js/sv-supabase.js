@@ -305,7 +305,7 @@ export async function saveSettings(user, settings, lang) {
 window.SV_LANG_SAVE = async (code) => {
   const u = await currentUser();
   if (!u) return;
-  const t = window.SVTheme ? window.SVTheme.get() : { mode: "dark", accent: "#F2F2F2" };
+  const t = window.SVTheme ? window.SVTheme.get() : { mode: "dark", accent: "#3DDC84" };
   await saveSettings(u, t, code);
 };
 

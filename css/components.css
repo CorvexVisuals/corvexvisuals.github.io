@@ -37,7 +37,7 @@
 
 /* Головна кнопка — м'ятна */
 .btn--primary {
-  background: var(--color-accent);
+  background: linear-gradient(100deg, var(--color-accent), var(--accent2));
   color: var(--color-on-accent);
   box-shadow: 0 10px 30px -10px var(--color-accent-glow);
 }
